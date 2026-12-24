@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Khusbu • Merry Christmas ✨</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #03050c;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    #bgCanvas, #glCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #bgCanvas { z-index: 1; }
+    #glCanvas { z-index: 2; }
+    #confettiCanvas {
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* Intro Screen */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 45%, rgba(16, 23, 46, 0.88) 0%, rgba(3, 5, 12, 0.96) 100%);
+      backdrop-filter: blur(12px);
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+
+    #intro.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gift-icon {
+      font-size: 64px;
+      margin-bottom: 18px;
+      animation: float 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 25px rgba(255, 200, 110, 0.6));
+    }
+
+    #intro h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.75rem, 5vw, 2.6rem);
+      font-weight: 500;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #fff8dc, #ffd37d, #fff8dc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #intro p {
+      font-size: 1.02rem;
+      color: #cbd5e1;
+      max-width: 360px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    .btn-unwrap {
+      padding: 15px 38px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1c1203;
+      background: linear-gradient(135deg, #ffe5a3 0%, #f3b33d 100%);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 34px rgba(243, 179, 61, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-unwrap:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 44px rgba(243, 179, 61, 0.68);
+    }
+
+    .btn-unwrap:active { transform: scale(0.96); }
+
+    /* Top Right Floating Icons */
+    .top-actions {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 25;
+      display: none;
+      gap: 10px;
+    }
+
+    .top-actions.show { display: flex; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Main Text & Controls UI */
+    #revealUI {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 15;
+      padding: 18px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(to top, rgba(3, 5, 12, 0.96) 54%, rgba(3, 5, 12, 0.64) 85%, transparent 100%);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      pointer-events: none;
+    }
+
+    #revealUI.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    #revealUI.clean-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .title-tag {
+      font-size: 0.72rem;
+      letter-spacing: 2.3px;
+      text-transform: uppercase;
+      color: #ffd479;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .hero-name {
+      display: none;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.85rem, 2.8vw, 2.5rem);
+      font-weight: 500;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #ffffff, #ffe3a3);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #quoteBox {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: clamp(0.92rem, 3.5vw, 1.1rem);
+      line-height: 1.58;
+      color: #f1f5f9;
+      max-width: 440px;
+      min-height: 48px;
+      margin-bottom: 6px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #quoteBox.fading {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .signature-line {
+      font-size: 0.82rem;
+      color: #ffd479;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .hint-scatter {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+
+    .memory-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dot-ind {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .dot-ind.active {
+      width: 24px;
+      background: #ffd479;
+      box-shadow: 0 0 10px rgba(255, 212, 121, 0.7);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 460px;
+    }
+
+    .mini-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 0.8rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s, transform 0.15s, border-color 0.2s;
+    }
+
+    .mini-btn.primary {
+      background: rgba(255, 212, 121, 0.18);
+      border-color: rgba(255, 212, 121, 0.55);
+      color: #ffe6a8;
+      font-weight: 600;
+    }
+
+    .mini-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .mini-btn.primary:hover { background: rgba(255, 212, 121, 0.3); }
+    .mini-btn:active { transform: scale(0.95); }
+
+    /* Secret Note & Random Gift Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(3, 5, 12, 0.78);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .letter-card {
+      position: relative;
+      max-width: 440px;
+      width: 100%;
+      padding: 32px 26px 28px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(23, 30, 56, 0.94), rgba(10, 14, 28, 0.97));
+      border: 1px solid rgba(255, 212, 121, 0.34);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 200, 120, 0.14);
+      text-align: left;
+      transform: translateY(14px) scale(0.95);
+      transition: transform 0.35s ease;
+    }
+
+    .gift-card {
+      position: relative;
+      max-width: 390px;
+      width: 100%;
+      padding: 30px 24px 26px;
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(32, 20, 42, 0.95), rgba(12, 16, 32, 0.98));
+      border: 1.5px solid rgba(255, 212, 121, 0.48);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 50px rgba(255, 190, 100, 0.22);
+      text-align: center;
+      transform: translateY(18px) scale(0.88);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .letter-card,
+    .modal-backdrop.open .gift-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .letter-card h3 {
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #ffd479;
+      font-size: 1.35rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .letter-card p {
+      font-size: 0.98rem;
+      line-height: 1.72;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+
+    .letter-sign {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      color: #ffe3a3;
+      text-align: right;
+      font-size: 1rem;
+      margin-top: 8px;
+    }
+
+    /* Gift Pop-Up Styling */
+    .gift-toy-icon {
+      font-size: 72px;
+      margin: 4px 0 12px;
+      display: inline-block;
+      animation: popBounce 0.7s ease, float 3s ease-in-out infinite 0.7s;
+      filter: drop-shadow(0 0 22px rgba(255, 220, 130, 0.55));
+    }
+
+    .gift-word-badge {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #211402;
+      background: linear-gradient(135deg, #ffe7a8, #f5b942);
+      box-shadow: 0 0 18px rgba(245, 185, 66, 0.5);
+      margin-bottom: 12px;
+    }
+
+    .gift-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.45rem;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .gift-desc {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .gift-counter {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 12px;
+    }
+
+    /* Laptop / Wide Screen 3-Column Layout (Portrait Left | Text Center | 3D Tree Right) */
+    @media (min-width: 900px) and (orientation: landscape) {
+      #revealUI {
+        top: 50%;
+        bottom: auto;
+        left: 44%;
+        right: 26%;
+        transform: translateY(-46%);
+        align-items: flex-start;
+        text-align: left;
+        background: none;
+        padding: 16px;
+      }
+
+      #revealUI.visible { transform: translateY(-50%); }
+
+      .hero-name { display: block; }
+
+      #quoteBox {
+        font-size: 1.12rem;
+        line-height: 1.68;
+        max-width: 420px;
+        margin-bottom: 10px;
+      }
+
+      .signature-line {
+        font-size: 0.88rem;
+        margin-bottom: 8px;
+      }
+
+      .hint-scatter { margin-bottom: 14px; }
+      .memory-dots { margin-bottom: 16px; }
+      .controls { justify-content: flex-start; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.3) rotate(-15deg); }
+      60% { transform: scale(1.18) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    /* Sweet Small Gift Box Above the Christmas Tree */
+    #giftToast {
+      position: fixed;
+      z-index: 40;
+      width: 235px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(13, 18, 34, 0.94);
+      border: 1px solid rgba(255, 212, 121, 0.38);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #giftToast.open {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gift-toast-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .gift-toast-icon {
+      font-size: 28px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .gift-toast-word {
+      font-size: 0.65rem;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #ffd479;
+      font-weight: 700;
+    }
+
+    .gift-toast-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.92rem;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .gift-toast-desc {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 600px) {
+      #giftToast {
+        width: 176px;
+        padding: 9px 11px;
+      }
+      .gift-toast-icon { font-size: 22px; }
+      .gift-toast-title { font-size: 0.82rem; }
+      .gift-toast-desc { font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+  <canvas id="glCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div id="intro">
+    <div class="gift-icon">🎁</div>
+    <h1 id="introTitle">Merry Christmas ✨</h1>
+    <p id="introSub">Someone gathered a sky full of stars just for you...</p>
+    <button class="btn-unwrap" id="unwrapBtn">Tap to Unwrap</button>
+  </div>
+
+  <div class="top-actions" id="topActions">
+    <button class="icon-btn" id="cleanBtn" title="Clean Portrait View">👁️</button>
+    <button class="icon-btn" id="soundBtn" title="Toggle Music">🔊</button>
+  </div>
+
+  <div id="revealUI">
+    <div class="title-tag" id="titleTag">Christmas 2026 • Constellations</div>
+    <h2 class="hero-name" id="heroName">For Khusbu ✨</h2>
+    <div id="quoteBox"></div>
+    <div class="signature-line" id="signatureLine"></div>
+
+    <div class="memory-dots">
+      <div class="dot-ind active" id="dot0" title="Memory 1"></div>
+      <div class="dot-ind" id="dot1" title="Memory 2"></div>
+      <div class="dot-ind" id="dot2" title="Memory 3"></div>
+    </div>
+
+    <div class="controls">
+      <button class="mini-btn primary" id="nextPhotoBtn">Next Memory ✨</button>
+      <button class="mini-btn" id="letterBtn">💌 Secret Note</button>
+      <button class="mini-btn" id="replayBtn">Replay ✨</button>
+    </div>
+  </div>
+
+  <!-- Secret Note Modal -->
+  <div class="modal-backdrop" id="letterModal">
+    <div class="letter-card">
+      <button class="close-modal" id="closeLetterBtn">&times;</button>
+      <h3 id="letterHeading">Merry Christmas, Khusbu ✨</h3>
+      <p id="letterBody"></p>
+      <div class="letter-sign" id="letterSign"></div>
+    </div>
+  </div>
+
+  <!-- Random Christmas Gift Pop-Up Modal -->
+  <div id="giftToast">
+    <div class="gift-toast-top">
+      <div class="gift-toast-icon" id="giftToyIcon">🧸</div>
+      <div>
+        <div class="gift-toast-word" id="giftWordBadge">SMILE</div>
+        <div class="gift-toast-title" id="giftTitle">Fluffy Christmas Teddy</div>
+      </div>
+    </div>
+    <div class="gift-toast-desc" id="giftDesc"></div>
+  </div>
+
+  <script>
+    // ========================================================
+    // 1. CUSTOMIZE PHOTOS, MESSAGES & CHRISTMAS GIFTS
+    // ========================================================
+    const PHOTO_FILES = ["khusbu1.png", "khusbu2.png", "khusbu3.png"];
+    const HER_NAME = "Khusbu";
+    const YOUR_NAME = "Saurav";
+
+    const QUOTES = [
+      "“Some smiles don’t just brighten a moment — they quietly become someone’s favorite view in the entire world.”",
+      "“Even in a sky filled with a million stars, eyes would still find you in every single frame.”",
+      "“Even when you hide your smile behind your hands, your eyes still give away all the magic.”"
+    ];
+
+    const SIGNATURE_TEXT = `Merry Christmas, ${HER_NAME} ❤️ — Always, ${YOUR_NAME}`;
+
+    const SECRET_LETTER =
+      `I wanted to give you something more meaningful than just a few lines of text under the tree.\n\n` +
+      `Thank you for being such a genuine, wonderful and always bringing good energy, laughter, and positivity around. You truly deserve all the happiness and success coming your way.\n\n` +
+      `Wishing you a magical Christmas filled with happiness, peace, and every dream your heart wishes for.`;
+
+    const CHRISTMAS_GIFTS = [
+      { icon: "🧸", word: "HAPPY", title: "Fluffy Christmas Teddy", desc: "A giant warm hug wrapped in soft fur—whenever you want to feel happy and cozy." },
+      { icon: "⛄", word: "SMILE", title: "Pocket Snowman", desc: "A cheerful little snowman whose only job is to protect that gorgeous smile of yours." },
+      { icon: "🔮", word: "MAGIC", title: "Enchanted Snow Globe", desc: "Shake it softly inside your heart—every swirling snowflake carries a wish for you." },
+      { icon: "🦌", word: "JOY", title: "Tiny Reindeer Plushie", desc: "Rudolph personally checked the list and confirmed you’re #1 on the VIP Nice List!" },
+      { icon: "🌟", word: "DREAMS", title: "Jar of Wishing Stars", desc: "A glowing jar filled with 100 golden stars—one for every dream you’re going to achieve." },
+      { icon: "🍫", word: "SWEET", title: "Hot Cocoa & Truffles", desc: "Rich winter chocolate and marshmallows, though still not half as sweet as your laugh." },
+      { icon: "🎶", word: "PEACE", title: "Golden Music Box", desc: "Open it anytime you want calm, gentle melodies and peaceful winter nights." },
+      { icon: "👑", word: "RADIANT", title: "Snowflake Tiara", desc: "A sparkling crystal crown—because someone who shines like you deserves to wear one." },
+      { icon: "🍪", word: "WARMTH", title: "Gingerbread Heart", desc: "Fresh out of Santa’s bakery with extra cinnamon, sugar, and warm wishes." },
+      { icon: "🧣", word: "LOVE", title: "Cozy Winter Scarf", desc: "Woven with soft golden threads to keep you warm on every chilly winter evening." },
+      { icon: "🎀", word: "FOREVER", title: "Magic Crimson Ribbon", desc: "Tied around all the laughter, inside jokes, and memories waiting ahead." },
+      { icon: "🕯️", word: "BLESSED", title: "Vanilla Starlight Candle", desc: "A soft golden flame wishing you bright mornings and the happiest year ahead." }
+    ];
+
+    document.getElementById("introTitle").textContent = `Merry Christmas, ${HER_NAME} ✨`;
+    document.getElementById("introSub").textContent = `${YOUR_NAME} gathered a sky full of stars just for you.`;
+    document.getElementById("titleTag").textContent = `🎄 Christmas 2026 • For ${HER_NAME}`;
+    document.getElementById("heroName").textContent = `For ${HER_NAME} ✨`;
+    document.getElementById("signatureLine").textContent = SIGNATURE_TEXT;
+    document.getElementById("letterHeading").textContent = `Dear ${HER_NAME},`;
+    document.getElementById("letterBody").textContent = SECRET_LETTER;
+    document.getElementById("letterSign").textContent = ` ${YOUR_NAME} ✨`;
+
+    // ========================================================
+    // 2. LAYOUT, 3D CHRISTMAS TREE & CONFETTI SYSTEM
+    // ========================================================
+    const bgCanvas = document.getElementById("bgCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const glCanvas = document.getElementById("glCanvas");
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confCtx = confettiCanvas.getContext("2d");
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function isDesktopLayout() {
+      return width >= 900 && width > height;
+    }
+
+    function getBoundsForAspect(aspect) {
+      if (isDesktopLayout()) {
+        const availH = height * 0.88;
+        const availW = width * 0.39;
+        let drawH = availH;
+        let drawW = drawH * aspect;
+        if (drawW > availW) {
+          drawW = availW;
+          drawH = drawW / aspect;
+        }
+        return {
+          ox: width * 0.23 - drawW / 2,
+          oy: (height - drawH) / 2,
+          drawW,
+          drawH
+        };
+      } else {
+        const availH = height * 0.63;
+        const availW = width * 0.66;
+        let drawH = availH;
+        let drawW = drawH * aspect;
+        if (drawW > availW) {
+          drawW = availW;
+          drawH = drawW / aspect;
+        }
+        return {
+          ox: Math.max(10, width * 0.34 - drawW / 2),
+          oy: Math.max(12, height * 0.03),
+          drawW,
+          drawH
+        };
+      }
+    }
+
+    // --- Build 3D Particles for the Christmas Tree ---
+    const treeParticles = [];
+    for (let i = 0; i < 850; i++) {
+      const t = Math.random();
+      const tierFlare = 1.0 + 0.16 * Math.sin(t * Math.PI * 12);
+      const radiusRatio = (1 - t * 0.96) * (0.7 + Math.random() * 0.33) * tierFlare;
+      treeParticles.push({
+        type: "pine",
+        t,
+        rNorm: radiusRatio,
+        angle: Math.random() * Math.PI * 2,
+        size: Math.random() * 2.0 + 1.3,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.22
+          ? [30 + Math.random() * 35, 145 + Math.random() * 75, 70 + Math.random() * 45]
+          : [170, 235, 200]
+      });
+    }
+    for (let i = 0; i < 280; i++) {
+      const t = i / 280;
+      const strand = i % 2 === 0 ? 0 : Math.PI;
+      treeParticles.push({
+        type: "garland",
+        t,
+        rNorm: (1 - t * 0.95) * 1.05,
+        angle: t * Math.PI * 11 + strand,
+        size: 2.3,
+        phase: t * 18,
+        color: i % 3 === 0 ? [255, 235, 160] : [255, 195, 75]
+      });
+    }
+    const ornamentPalette = [
+      [245, 55, 80],
+      [255, 210, 75],
+      [85, 210, 255],
+      [255, 120, 185],
+      [240, 245, 255]
+    ];
+    for (let i = 0; i < 65; i++) {
+      const t = 0.06 + (i / 65) * 0.86;
+      treeParticles.push({
+        type: "ornament",
+        t,
+        rNorm: (1 - t * 0.95) * 1.06,
+        angle: i * 2.39996,
+        size: 4.3,
+        phase: Math.random() * Math.PI * 2,
+        color: ornamentPalette[i % ornamentPalette.length]
+      });
+    }
+
+    const underGifts = [
+      { box: "#d92638", lid: "#f03a4d", ribbon: "#ffd86b", relX: -0.62, relY: 0.04, w: 38, h: 32, hover: 0, hit: null },
+      { box: "#178a50", lid: "#20a863", ribbon: "#ffe8a3", relX: -0.22, relY: 0.10, w: 44, h: 38, hover: 0, hit: null },
+      { box: "#1d5fd6", lid: "#3277f0", ribbon: "#ffd86b", relX: 0.24,  relY: 0.09, w: 40, h: 34, hover: 0, hit: null },
+      { box: "#c73884", lid: "#e04f9c", ribbon: "#fff2cc", relX: 0.64,  relY: 0.03, w: 36, h: 30, hover: 0, hit: null }
+    ];
+
+    let treeWaveTime = -10;
+    let treeHitBox = null;
+
+    function getTreeConfig() {
+      if (!assembled) return { show: false };
+      if (isDesktopLayout()) {
+        return {
+          show: true,
+          baseX: width * 0.875,
+          baseY: height * 0.82,
+          treeH: Math.min(height * 0.54, 380),
+          maxR: Math.min(width * 0.095, 128),
+          giftScale: 0.86
+        };
+      }
+      return {
+        show: true,
+        baseX: width * 0.80,
+        baseY: height * 0.67,
+        treeH: Math.min(height * 0.27, 210),
+        maxR: Math.min(width * 0.145, 72),
+        giftScale: 0.66
+      };
+    }
+
+    const ambientMotes = Array.from({ length: 95 }, (_, idx) => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: idx % 4 === 0 ? Math.random() * 2.2 + 1.0 : Math.random() * 1.3 + 0.5,
+      vy: -(Math.random() * 0.35 + 0.1),
+      vx: (Math.random() - 0.5) * 0.22,
+      isGold: idx % 3 === 0,
+      phase: Math.random() * Math.PI * 2,
+      alpha: Math.random() * 0.5 + 0.2
+    }));
+
+    const confetti = [];
+    function burstConfetti(cx, cy) {
+      const colors = ["#ffd86b", "#ff4d6d", "#4cc9f0", "#52b788", "#ffffff", "#ff9ebb"];
+      for (let i = 0; i < 85; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 3 + Math.random() * 9.5;
+        confetti.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 3.5,
+          w: 5 + Math.random() * 6,
+          h: 4 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length],
+          life: 1.0
+        });
+      }
+    }
+
+    // Smooth, tight cursor dot-scatter trail
+    const MAX_SCATTERS = 8;
+    const scatters = Array.from({ length: MAX_SCATTERS }, () => ({ x: -9999, y: -9999, age: 10, strength: 0 }));
+    let scatterCursor = 0;
+    let lastScatterTime = 0;
+
+    function addScatterPoint(x, y, strength) {
+      const now = performance.now();
+      if (now - lastScatterTime < 18) return;
+      lastScatterTime = now;
+      scatters[scatterCursor] = { x, y, age: 0, strength };
+      scatterCursor = (scatterCursor + 1) % MAX_SCATTERS;
+    }
+
+    let targetParallaxX = 0, targetParallaxY = 0;
+    let parallaxX = 0, parallaxY = 0;
+    let pointerX = -9999, pointerY = -9999;
+
+    function isUIElement(target) {
+      return target.closest("button, .dot-ind, .letter-card, .gift-card, #intro");
+    }
+
+    window.addEventListener("pointerdown", (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (isUIElement(e.target)) return;
+
+      const cfg = getTreeConfig();
+      if (cfg.show) {
+        for (const g of underGifts) {
+          if (g.hit && e.clientX >= g.hit.x && e.clientX <= g.hit.x + g.hit.w && e.clientY >= g.hit.y && e.clientY <= g.hit.y + g.hit.h) {
+            openRandomGift(e.clientX, e.clientY);
+            return;
+          }
+        }
+        if (treeHitBox && e.clientX >= treeHitBox.x && e.clientX <= treeHitBox.x + treeHitBox.w && e.clientY >= treeHitBox.y && e.clientY <= treeHitBox.y + treeHitBox.h) {
+          treeWaveTime = 0;
+          playSparkleChime();
+          burstConfetti(e.clientX, e.clientY);
+          return;
+        }
+      }
+
+      if (assembled) addScatterPoint(e.clientX, e.clientY, 1.0);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      const nx = (e.clientX / width - 0.5) * 2;
+      const ny = (e.clientY / height - 0.5) * 2;
+      targetParallaxX = nx * 8;
+      targetParallaxY = ny * 6;
+
+      let hoveringInteractive = false;
+      const cfg = getTreeConfig();
+      if (cfg.show && !isUIElement(e.target)) {
+        for (const g of underGifts) {
+          if (g.hit && e.clientX >= g.hit.x && e.clientX <= g.hit.x + g.hit.w && e.clientY >= g.hit.y && e.clientY <= g.hit.y + g.hit.h) {
+            hoveringInteractive = true;
+          }
+        }
+        if (treeHitBox && e.clientX >= treeHitBox.x && e.clientX <= treeHitBox.x + treeHitBox.w && e.clientY >= treeHitBox.y && e.clientY <= treeHitBox.y + treeHitBox.h) {
+          hoveringInteractive = true;
+        }
+      }
+      document.body.style.cursor = hoveringInteractive ? "pointer" : "default";
+
+      if (assembled && arriveProgress > 0.85) {
+        addScatterPoint(e.clientX, e.clientY, 1.0);
+      }
+    });
+
+    window.addEventListener("pointerleave", () => {
+      pointerX = -9999; pointerY = -9999;
+      targetParallaxX = 0; targetParallaxY = 0;
+    });
+
+    // ========================================================
+    // 3. WEBGL 3-PHOTO MORPH & SMOOTH LOCAL SCATTER ENGINE
+    // ========================================================
+    const gl = glCanvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: true });
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    function compileShader(type, source) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, source);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+      return s;
+    }
+
+    function createProgram(vs, fs) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      return p;
+    }
+
+    const quadVS = `
+      precision highp float;
+      attribute vec2 a_uv;
+      uniform vec2 u_resolution;
+      uniform vec4 u_bounds;
+      uniform vec2 u_parallax;
+      uniform float u_time;
+
+      varying vec2 v_uv;
+      varying vec2 v_screenPos;
+
+      void main() {
+        v_uv = a_uv;
+        vec2 pos = u_bounds.xy + a_uv * u_bounds.zw;
+        float distCenter = clamp(length(a_uv - vec2(0.5, 0.38)), 0.0, 1.0);
+        pos.y += sin(u_time * 1.3) * 1.5 * a_uv.y;
+        pos += u_parallax * (0.45 + 0.55 * (1.0 - distCenter));
+
+        v_screenPos = pos;
+        vec2 clip = (pos / u_resolution) * 2.0 - 1.0;
+        clip.y = -clip.y;
+        gl_Position = vec4(clip, 0.0, 1.0);
+      }
+    `;
+
+    const quadFS = `
+      precision mediump float;
+      uniform sampler2D u_tex;
+      uniform float u_hdAlpha;
+      uniform vec4 u_scatters[8];
+
+      varying vec2 v_uv;
+      varying vec2 v_screenPos;
+
+      void main() {
+        vec4 texColor = texture2D(u_tex, v_uv);
+        if (texColor.a < 0.04) discard;
+
+        float leftFade = smoothstep(0.0, 0.05, v_uv.x);
+        float rightFade = smoothstep(1.0, 0.95, v_uv.x);
+        float bottomFade = smoothstep(1.0, 0.80, v_uv.y);
+        float edgeMask = leftFade * rightFade * bottomFade;
+
+        // Smooth tight dissolve directly under cursor
+        float scatterCut = 0.0;
+        for (int i = 0; i < 8; i++) {
+          vec4 sc = u_scatters[i];
+          if (sc.w > 0.01) {
+            float d = length(v_screenPos - sc.xy);
+            float rad = 38.0 + sc.z * 10.0;
+            if (d < rad) {
+              float mask = smoothstep(rad, 0.0, d) * sc.w;
+              scatterCut = max(scatterCut, mask);
+            }
+          }
+        }
+
+        float finalAlpha = texColor.a * edgeMask * u_hdAlpha * (1.0 - clamp(scatterCut * 1.2, 0.0, 1.0));
+        gl_FragColor = vec4(texColor.rgb, finalAlpha);
+      }
+    `;
+
+    const particleVS = `
+      precision highp float;
+      attribute vec2 a_normA;
+      attribute vec4 a_colA;
+      attribute vec2 a_metaA;
+
+      attribute vec2 a_normB;
+      attribute vec4 a_colB;
+      attribute vec2 a_metaB;
+
+      attribute vec4 a_startSeed;
+
+      uniform vec2 u_resolution;
+      uniform vec4 u_boundsA;
+      uniform vec4 u_boundsB;
+      uniform vec2 u_parallax;
+      uniform float u_time;
+      uniform float u_arrive;
+      uniform float u_morph;
+      uniform float u_dotSizeA;
+      uniform float u_dotSizeB;
+      uniform float u_dpr;
+      uniform vec4 u_scatters[8];
+
+      varying vec4 v_color;
+      varying float v_settled;
+      varying float v_sparkle;
+      varying float v_scatter;
+
+      void main() {
+        float seed = a_startSeed.z;
+        float swirlDir = a_startSeed.w;
+
+        vec2 pA = u_boundsA.xy + a_normA * u_boundsA.zw;
+        float distCA = clamp(length(a_normA - vec2(0.5, 0.38)), 0.0, 1.0);
+        pA.y += sin(u_time * 1.3) * 1.5 * a_normA.y;
+        pA += u_parallax * (0.45 + 0.55 * (1.0 - distCA));
+
+        vec2 pB = u_boundsB.xy + a_normB * u_boundsB.zw;
+        float distCB = clamp(length(a_normB - vec2(0.5, 0.38)), 0.0, 1.0);
+        pB.y += sin(u_time * 1.3) * 1.5 * a_normB.y;
+        pB += u_parallax * (0.45 + 0.55 * (1.0 - distCB));
+
+        float mDelay = seed * 0.25;
+        float mT = clamp((u_morph - mDelay) / 0.75, 0.0, 1.0);
+        float mEase = mT * mT * (3.0 - 2.0 * mT);
+        float mArc = sin(mEase * 3.14159265);
+
+        vec2 mDiff = pB - pA;
+        vec2 mPerp = vec2(-mDiff.y, mDiff.x);
+        vec2 morphedPos = mix(pA, pB, mEase) + mPerp * (mArc * 0.34 * swirlDir);
+
+        vec4 morphedCol = mix(a_colA, a_colB, mEase);
+        float morphedEdge = mix(a_metaA.x, a_metaB.x, mEase);
+        float morphedSparkle = mix(a_metaA.y, a_metaB.y, mEase);
+
+        float aDelay = seed * 0.28 + distCA * 0.16;
+        float aT = clamp((u_arrive - aDelay) / 0.56, 0.0, 1.0);
+        float aEase = 1.0 - pow(1.0 - aT, 3.8);
+        float aArc = sin(aEase * 3.14159265);
+
+        vec2 startPx = a_startSeed.xy * u_resolution + vec2(
+          sin(u_time * 0.65 + seed * 28.0),
+          cos(u_time * 0.55 + seed * 21.0)
+        ) * 14.0 * (1.0 - aEase);
+
+        vec2 aDiff = morphedPos - startPx;
+        vec2 aPerp = vec2(-aDiff.y, aDiff.x);
+        vec2 pos = mix(startPx, morphedPos, aEase) + aPerp * (aArc * 0.34 * swirlDir);
+
+        float motion = max(1.0 - aEase, mArc);
+        if (morphedEdge < 0.42 && seed > 0.55) {
+          float aura = (1.0 - morphedEdge / 0.42) * (1.0 - motion);
+          pos.x += sin(u_time * 1.1 + seed * 45.0) * 9.0 * aura;
+          pos.y -= abs(sin(u_time * 0.8 + seed * 32.0)) * 12.0 * aura;
+        }
+
+        // Smooth, subtle, tight local cursor dot-scatter (max 10px!)
+        float scatterAmt = 0.0;
+        vec2 totalOffset = vec2(0.0);
+        for (int i = 0; i < 8; i++) {
+          vec4 sc = u_scatters[i];
+          if (sc.w > 0.01) {
+            vec2 d = pos - sc.xy;
+            float dist = length(d);
+            float rad = 38.0 + sc.z * 10.0;
+            if (dist < rad) {
+              float mask = smoothstep(rad, 0.0, dist) * sc.w;
+              float ang = seed * 81.68 + sc.z * 1.4;
+              vec2 randDir = vec2(cos(ang), sin(ang));
+              vec2 awayDir = dist > 0.5 ? normalize(d) : randDir;
+              vec2 scatterDir = normalize(mix(randDir, awayDir, 0.28));
+              totalOffset += scatterDir * (mask * (8.0 + seed * 10.0));
+              scatterAmt = max(scatterAmt, mask);
+            }
+          }
+        }
+        float offLen = length(totalOffset);
+        if (offLen > 18.0) {
+          totalOffset = (totalOffset / offLen) * 18.0;
+        }
+        pos += totalOffset * aEase;
+
+        vec2 clip = (pos / u_resolution) * 2.0 - 1.0;
+        clip.y = -clip.y;
+        gl_Position = vec4(clip, 0.0, 1.0);
+
+        float settled = aEase * (1.0 - mArc);
+        float flySize = (2.0 + seed * 3.1) * u_dpr;
+        float targetDot = mix(u_dotSizeA, u_dotSizeB, mEase) * u_dpr;
+        float scatterDot = (1.5 + seed * 1.0) * u_dpr;
+
+        float baseSize = mix(flySize, targetDot, smoothstep(0.55, 1.0, settled));
+        gl_PointSize = mix(baseSize, scatterDot, clamp(scatterAmt, 0.0, 1.0));
+
+        float twinkle = 0.5 + 0.5 * sin(u_time * 3.2 + seed * 58.0);
+        v_color = vec4(morphedCol.rgb, morphedCol.a * morphedEdge);
+        v_settled = settled;
+        v_sparkle = twinkle * morphedSparkle * settled;
+        v_scatter = clamp(scatterAmt, 0.0, 1.0);
+      }
+    `;
+
+    const particleFS = `
+      precision mediump float;
+      uniform float u_hdReady;
+
+      varying vec4 v_color;
+      varying float v_settled;
+      varying float v_sparkle;
+      varying float v_scatter;
+
+      void main() {
+        vec2 c = gl_PointCoord - vec2(0.5);
+        float dist = length(c);
+        if (dist > 0.5) discard;
+
+        float edge = mix(0.08, 0.24, smoothstep(0.65, 1.0, v_settled));
+        float circleAlpha = smoothstep(0.5, edge, dist);
+
+        vec3 finalCol = mix(v_color.rgb, vec3(1.0, 0.96, 0.84), clamp(v_sparkle * 0.4 + v_scatter * 0.14, 0.0, 0.45));
+        float hideUnderHD = smoothstep(0.84, 1.0, v_settled) * u_hdReady * (1.0 - v_scatter);
+        float settleFade = mix(1.0, 0.30, hideUnderHD);
+
+        gl_FragColor = vec4(finalCol, v_color.a * circleAlpha * settleFade);
+      }
+    `;
+
+    const quadProg = createProgram(quadVS, quadFS);
+    const particleProg = createProgram(particleVS, particleFS);
+
+    const quadBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 0,1, 1,0, 1,1]), gl.STATIC_DRAW);
+
+    function cleanOuterBackground(imgData, w, h) {
+      const d = imgData.data;
+      let hasAlpha = false;
+      for (let i = 3; i < d.length; i += 24) {
+        if (d[i] < 200) { hasAlpha = true; break; }
+      }
+      if (hasAlpha) return;
+
+      const cR = d[0], cG = d[1], cB = d[2];
+      const isWhiteBg = cR > 232 && cG > 232 && cB > 232;
+      const isBlackBg = cR < 18 && cG < 18 && cB < 18;
+      if (!isWhiteBg && !isBlackBg) return;
+
+      const isBg = (p) => {
+        const i = p * 4;
+        if (isWhiteBg) return d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232;
+        return d[i] < 13 && d[i + 1] < 13 && d[i + 2] < 13;
+      };
+
+      const mask = new Uint8Array(w * h);
+      const q = [];
+      for (let x = 0; x < w; x++) {
+        if (isBg(x)) { mask[x] = 1; q.push(x); }
+        const b = (h - 1) * w + x;
+        if (isBg(b)) { mask[b] = 1; q.push(b); }
+      }
+      for (let y = 0; y < h; y++) {
+        const l = y * w;
+        if (isBg(l) && !mask[l]) { mask[l] = 1; q.push(l); }
+        const r = y * w + (w - 1);
+        if (isBg(r) && !mask[r]) { mask[r] = 1; q.push(r); }
+      }
+      let head = 0;
+      while (head < q.length) {
+        const curr = q[head++];
+        const cx = curr % w;
+        const cy = Math.floor(curr / w);
+        const nb = [
+          cx > 0 ? curr - 1 : -1,
+          cx < w - 1 ? curr + 1 : -1,
+          cy > 0 ? curr - w : -1,
+          cy < h - 1 ? curr + w : -1
+        ];
+        for (const n of nb) {
+          if (n !== -1 && !mask[n] && isBg(n)) {
+            mask[n] = 1;
+            q.push(n);
+          }
+        }
+      }
+      for (let i = 0; i < mask.length; i++) {
+        if (mask[i]) d[i * 4 + 3] = 0;
+      }
+    }
+
+    function smoothstep(e0, e1, x) {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+    }
+
+    function processImage(src) {
+      return new Promise((resolve, reject) => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => {
+          const aspect = im.width / im.height;
+          const texH = Math.min(1250, im.height);
+          const texW = Math.round(texH * aspect);
+
+          const texCanvas = document.createElement("canvas");
+          texCanvas.width = texW;
+          texCanvas.height = texH;
+          const texCtx = texCanvas.getContext("2d");
+          texCtx.drawImage(im, 0, 0, texW, texH);
+
+          const texImgData = texCtx.getImageData(0, 0, texW, texH);
+          cleanOuterBackground(texImgData, texW, texH);
+          texCtx.putImageData(texImgData, 0, 0);
+
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texCanvas);
+
+          const targetArea = isDesktopLayout() ? 80000 : 54000;
+          let sh = Math.min(560, Math.round(Math.sqrt(targetArea / aspect)));
+          let sw = Math.min(420, Math.round(sh * aspect));
+
+          const sCanvas = document.createElement("canvas");
+          sCanvas.width = sw;
+          sCanvas.height = sh;
+          const sCtx = sCanvas.getContext("2d");
+          sCtx.drawImage(texCanvas, 0, 0, sw, sh);
+          const sd = sCtx.getImageData(0, 0, sw, sh).data;
+
+          const pts = [];
+          for (let y = 0; y < sh; y++) {
+            for (let x = 0; x < sw; x++) {
+              const i = (y * sw + x) * 4;
+              const a = sd[i + 3];
+              if (a < 35) continue;
+
+              const r = sd[i] / 255;
+              const g = sd[i + 1] / 255;
+              const b = sd[i + 2] / 255;
+              const nx = (x + 0.5) / sw;
+              const ny = (y + 0.5) / sh;
+
+              let minNbA = 255;
+              if (x > 2 && x < sw - 3 && y > 2 && y < sh - 3) {
+                minNbA = Math.min(
+                  sd[(y * sw + (x - 2)) * 4 + 3],
+                  sd[(y * sw + (x + 2)) * 4 + 3],
+                  sd[((y - 2) * sw + x) * 4 + 3],
+                  sd[((y + 2) * sw + x) * 4 + 3]
+                );
+              }
+
+              const edgeFade =
+                smoothstep(0.0, 0.05, nx) *
+                smoothstep(1.0, 0.95, nx) *
+                smoothstep(1.0, 0.80, ny) *
+                (minNbA < 80 ? 0.45 : 1.0);
+
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+              const sparkle = (lum > 0.78 || (lum > 0.62 && sat > 0.48)) ? (lum - 0.55) * 1.8 : 0.0;
+
+              pts.push({ nx, ny, r, g, b, a: a / 255, edgeFade, sparkle: Math.min(1, Math.max(0, sparkle)) });
+            }
+          }
+          resolve({ tex, aspect, sw, sh, pts });
+        };
+        im.onerror = reject;
+        im.src = src;
+      });
+    }
+
+    let photos = [];
+    let numParticles = 0;
+    let bufStartSeed = null;
+
+    Promise.all(PHOTO_FILES.map(processImage)).then((results) => {
+      for (let k = 1; k < results.length; k++) shuffleArray(results[k].pts);
+      numParticles = Math.max(...results.map((r) => r.pts.length));
+
+      const makeBuf = (arr) => {
+        const b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        return b;
+      };
+
+      photos = results.map((res) => {
+        const normArr = new Float32Array(numParticles * 2);
+        const colArr = new Float32Array(numParticles * 4);
+        const metaArr = new Float32Array(numParticles * 2);
+
+        for (let i = 0; i < numParticles; i++) {
+          const p = res.pts[i % res.pts.length];
+          normArr[i * 2 + 0] = p.nx;
+          normArr[i * 2 + 1] = p.ny;
+          colArr[i * 4 + 0] = p.r;
+          colArr[i * 4 + 1] = p.g;
+          colArr[i * 4 + 2] = p.b;
+          colArr[i * 4 + 3] = p.a;
+          metaArr[i * 2 + 0] = p.edgeFade;
+          metaArr[i * 2 + 1] = p.sparkle;
+        }
+
+        return {
+          tex: res.tex,
+          aspect: res.aspect,
+          sw: res.sw,
+          glNorm: makeBuf(normArr),
+          glCol: makeBuf(colArr),
+          glMeta: makeBuf(metaArr)
+        };
+      });
+
+      const startSeed = new Float32Array(numParticles * 4);
+      for (let i = 0; i < numParticles; i++) {
+        startSeed[i * 4 + 0] = -0.12 + Math.random() * 1.24;
+        startSeed[i * 4 + 1] = -0.12 + Math.random() * 1.24;
+        startSeed[i * 4 + 2] = Math.random();
+        startSeed[i * 4 + 3] = (Math.random() > 0.5 ? 1 : -1) * (0.4 + Math.random() * 0.8);
+      }
+      bufStartSeed = makeBuf(startSeed);
+    }).catch(() => {
+      alert("Please make sure khusbu1.png, khusbu2.png, and khusbu3.png are all in the same folder!");
+    });
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      bgCanvas.width = width * dpr;
+      bgCanvas.height = height * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      glCanvas.width = width * dpr;
+      glCanvas.height = height * dpr;
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+
+      confettiCanvas.width = width * dpr;
+      confettiCanvas.height = height * dpr;
+      confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // ========================================================
+    // 4. DRAW 3D CHRISTMAS TREE & INTERACTIVE GIFTS
+    // ========================================================
+    function drawStar(ctx, cx, cy, outerR, innerR, points, rot) {
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / points + rot;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    }
+
+    function drawGiftBox(ctx, cx, cy, w, h, boxCol, lidCol, ribCol, hoverAmt, nowSec) {
+      const wiggle = hoverAmt > 0.1 ? Math.sin(nowSec * 16) * 0.06 * hoverAmt : 0;
+      const scale = 1 + hoverAmt * 0.1;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(wiggle);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(0, h / 2 + 2, w * 0.56, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = boxCol;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+      ctx.fill();
+
+      ctx.fillStyle = ribCol;
+      ctx.fillRect(-w * 0.11, -h / 2, w * 0.22, h);
+
+      const lidH = h * 0.28;
+      ctx.fillStyle = lidCol;
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.55, -h / 2 - 2, w * 1.1, lidH, 3);
+      ctx.fill();
+
+      ctx.fillStyle = ribCol;
+      ctx.fillRect(-w * 0.11, -h / 2 - 2, w * 0.22, lidH);
+
+      ctx.strokeStyle = ribCol;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(-w * 0.16, -h / 2 - 6, w * 0.16, 4.5, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.16, -h / 2 - 6, w * 0.16, 4.5, 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawChristmasTreeAndGifts(dt, nowSec) {
+      const cfg = getTreeConfig();
+      if (!cfg.show) {
+        treeHitBox = null;
+        for (const g of underGifts) g.hit = null;
+        return;
+      }
+
+      if (treeWaveTime >= 0 && treeWaveTime < 1.6) treeWaveTime += dt;
+
+      const { baseX, baseY, treeH, maxR, giftScale } = cfg;
+      treeHitBox = { x: baseX - maxR, y: baseY - treeH - 25, w: maxR * 2, h: treeH + 25 };
+
+      const snowPool = bgCtx.createRadialGradient(baseX, baseY + 12, 8, baseX, baseY + 12, maxR * 1.4);
+      snowPool.addColorStop(0, "rgba(255, 225, 165, 0.22)");
+      snowPool.addColorStop(0.55, "rgba(80, 150, 220, 0.10)");
+      snowPool.addColorStop(1, "rgba(0, 0, 0, 0)");
+      bgCtx.fillStyle = snowPool;
+      bgCtx.beginPath();
+      bgCtx.ellipse(baseX, baseY + 12, maxR * 1.4, maxR * 0.42, 0, 0, Math.PI * 2);
+      bgCtx.fill();
+
+      bgCtx.fillStyle = "#4b2e1b";
+      bgCtx.fillRect(baseX - 7 * giftScale, baseY - 12, 14 * giftScale, 20);
+
+      const rotSpeed = nowSec * 0.42;
+      const fov = 560;
+      const projected = [];
+
+      for (let i = 0; i < treeParticles.length; i++) {
+        const p = treeParticles[i];
+        const ang = p.angle + rotSpeed;
+        const r = p.rNorm * maxR;
+        const x3 = Math.cos(ang) * r;
+        const z3 = Math.sin(ang) * r;
+        const y3 = -p.t * treeH;
+
+        const scale = fov / (fov + z3);
+        const sx = baseX + x3 * scale;
+        const sy = baseY + y3 * scale;
+
+        projected.push({ p, sx, sy, z3, scale });
+      }
+      projected.sort((a, b) => b.z3 - a.z3);
+
+      const waveActive = treeWaveTime >= 0 && treeWaveTime < 1.35;
+      const waveT = treeWaveTime / 1.25;
+
+      for (let i = 0; i < projected.length; i++) {
+        const { p, sx, sy, z3, scale } = projected[i];
+        const depthAlpha = Math.max(0.28, Math.min(1.0, (maxR - z3) / (maxR * 1.8) + 0.42));
+        const twinkle = 0.72 + 0.28 * Math.sin(nowSec * 3.0 + p.phase);
+
+        let rCol = p.color[0], gCol = p.color[1], bCol = p.color[2];
+        let ptSize = p.size * scale * (isDesktopLayout() ? 0.92 : 0.76);
+
+        if (waveActive) {
+          const distWave = Math.abs(p.t - waveT);
+          if (distWave < 0.14) {
+            const boost = 1 - distWave / 0.14;
+            rCol = Math.min(255, rCol + boost * 190);
+            gCol = Math.min(255, gCol + boost * 180);
+            bCol = Math.min(255, bCol + boost * 120);
+            ptSize += boost * 2.2;
+          }
+        }
+
+        bgCtx.fillStyle = `rgba(${rCol | 0}, ${gCol | 0}, ${bCol | 0}, ${(depthAlpha * twinkle).toFixed(2)})`;
+        bgCtx.beginPath();
+        bgCtx.arc(sx, sy, ptSize, 0, Math.PI * 2);
+        bgCtx.fill();
+
+        if (p.type === "ornament" && z3 < 0) {
+          bgCtx.fillStyle = "rgba(255,255,255,0.75)";
+          bgCtx.beginPath();
+          bgCtx.arc(sx - ptSize * 0.3, sy - ptSize * 0.3, ptSize * 0.28, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      }
+
+      const starX = baseX;
+      const starY = baseY - treeH - 8;
+      const starPulse = 1 + 0.12 * Math.sin(nowSec * 3.4);
+      const starHalo = bgCtx.createRadialGradient(starX, starY, 2, starX, starY, 34 * starPulse * giftScale);
+      starHalo.addColorStop(0, "rgba(255, 250, 200, 0.95)");
+      starHalo.addColorStop(0.35, "rgba(255, 210, 90, 0.45)");
+      starHalo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      bgCtx.fillStyle = starHalo;
+      bgCtx.beginPath();
+      bgCtx.arc(starX, starY, 34 * starPulse * giftScale, 0, Math.PI * 2);
+      bgCtx.fill();
+
+      bgCtx.fillStyle = "#fff5b8";
+      drawStar(bgCtx, starX, starY, 13 * starPulse * giftScale, 5.5 * starPulse * giftScale, 5, -Math.PI / 2 + Math.sin(nowSec) * 0.08);
+      bgCtx.fill();
+
+      for (const g of underGifts) {
+        const gx = baseX + g.relX * maxR * 1.15;
+        const gy = baseY + 14 + g.relY * 50 * giftScale;
+        const gw = g.w * giftScale;
+        const gh = g.h * giftScale;
+
+        const hit = { x: gx - gw * 0.65, y: gy - gh * 0.75, w: gw * 1.3, h: gh * 1.4 };
+        g.hit = hit;
+
+        const isHover = pointerX >= hit.x && pointerX <= hit.x + hit.w && pointerY >= hit.y && pointerY <= hit.y + hit.h;
+        g.hover += ((isHover ? 1 : 0) - g.hover) * 0.15;
+
+        drawGiftBox(bgCtx, gx, gy, gw, gh, g.box, g.lid, g.ribbon, g.hover, nowSec);
+      }
+    }
+
+    // ========================================================
+    // 5. ANIMATION LOOP
+    // ========================================================
+    let assembled = false;
+    let arriveProgress = 0;
+    let slotA = 0;
+    let slotB = 1;
+    let morphProgress = 0;
+    let isMorphing = false;
+    let activeIndex = 0;
+    let lastFrameTime = performance.now();
+
+    const scatterUniformData = new Float32Array(MAX_SCATTERS * 4);
+
+    function drawAmbient(dt, nowSec) {
+      bgCtx.clearRect(0, 0, width, height);
+
+      const bgGrad = bgCtx.createRadialGradient(width * 0.4, height * 0.4, 20, width * 0.5, height * 0.5, Math.max(width, height));
+      bgGrad.addColorStop(0, "#121b35");
+      bgGrad.addColorStop(0.55, "#070b17");
+      bgGrad.addColorStop(1, "#020308");
+      bgCtx.fillStyle = bgGrad;
+      bgCtx.fillRect(0, 0, width, height);
+
+      if (assembled && photos.length > 0) {
+        const bA = getBoundsForAspect(photos[slotA].aspect);
+        const bB = getBoundsForAspect(photos[slotB].aspect);
+        const cx = (bA.ox + bA.drawW * 0.5) * (1 - morphProgress) + (bB.ox + bB.drawW * 0.5) * morphProgress + parallaxX * 0.5;
+        const cy = (bA.oy + bA.drawH * 0.42) * (1 - morphProgress) + (bB.oy + bB.drawH * 0.42) * morphProgress + parallaxY * 0.5;
+        const pulse = 0.92 + 0.08 * Math.sin(nowSec * 1.4);
+        const haloR = Math.max(bA.drawW, bA.drawH) * 0.72 * pulse;
+
+        const halo = bgCtx.createRadialGradient(cx, cy, 10, cx, cy, haloR);
+        halo.addColorStop(0, `rgba(255, 205, 145, ${(0.16 * arriveProgress).toFixed(3)})`);
+        halo.addColorStop(0.45, `rgba(255, 120, 175, ${(0.07 * arriveProgress).toFixed(3)})`);
+        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+        bgCtx.fillStyle = halo;
+        bgCtx.fillRect(0, 0, width, height);
+      }
+
+      for (const m of ambientMotes) {
+        m.y += m.vy * (dt * 60);
+        m.x += (m.vx + Math.sin(nowSec * 0.7 + m.phase) * 0.18) * (dt * 60);
+        if (m.y < -10) { m.y = height + 10; m.x = Math.random() * width; }
+        if (m.x < -10) m.x = width + 10;
+        if (m.x > width + 10) m.x = -10;
+
+        const flicker = 0.65 + 0.35 * Math.sin(nowSec * 2.2 + m.phase);
+        bgCtx.beginPath();
+        bgCtx.arc(m.x + parallaxX * 0.25, m.y + parallaxY * 0.25, m.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = m.isGold
+          ? `rgba(255, 218, 130, ${(m.alpha * flicker).toFixed(2)})`
+          : `rgba(235, 244, 255, ${(m.alpha * flicker * 0.8).toFixed(2)})`;
+        bgCtx.fill();
+      }
+
+      drawChristmasTreeAndGifts(dt, nowSec);
+    }
+
+    function drawConfetti(dt) {
+      confCtx.clearRect(0, 0, width, height);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.vy += 0.22 * (dt * 60);
+        c.x += c.vx * (dt * 60);
+        c.y += c.vy * (dt * 60);
+        c.rot += c.vRot * (dt * 60);
+        c.life -= dt * 0.52;
+        if (c.life <= 0) {
+          confetti.splice(i, 1);
+          continue;
+        }
+        confCtx.save();
+        confCtx.translate(c.x, c.y);
+        confCtx.rotate(c.rot);
+        confCtx.globalAlpha = Math.min(1, c.life * 1.4);
+        confCtx.fillStyle = c.color;
+        confCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        confCtx.restore();
+      }
+    }
+
+    function drawHDLayer(tex, bounds, alpha, nowSec) {
+      if (!tex || alpha <= 0.01) return;
+      gl.useProgram(quadProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+      const locUV = gl.getAttribLocation(quadProg, "a_uv");
+      gl.enableVertexAttribArray(locUV);
+      gl.vertexAttribPointer(locUV, 2, gl.FLOAT, false, 0, 0);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(gl.getUniformLocation(quadProg, "u_tex"), 0);
+      gl.uniform2f(gl.getUniformLocation(quadProg, "u_resolution"), width, height);
+      gl.uniform4f(gl.getUniformLocation(quadProg, "u_bounds"), bounds.ox, bounds.oy, bounds.drawW, bounds.drawH);
+      gl.uniform2f(gl.getUniformLocation(quadProg, "u_parallax"), parallaxX, parallaxY);
+      gl.uniform1f(gl.getUniformLocation(quadProg, "u_time"), nowSec);
+      gl.uniform1f(gl.getUniformLocation(quadProg, "u_hdAlpha"), alpha);
+      gl.uniform4fv(gl.getUniformLocation(quadProg, "u_scatters"), scatterUniformData);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      const nowSec = now / 1000;
+
+      if (!isDesktopLayout() && targetParallaxX === 0) {
+        parallaxX = Math.sin(nowSec * 0.7) * 4.0;
+        parallaxY = Math.cos(nowSec * 0.55) * 2.6;
+      } else {
+        parallaxX += (targetParallaxX - parallaxX) * 0.06;
+        parallaxY += (targetParallaxY - parallaxY) * 0.06;
+      }
+
+      if (assembled && arriveProgress < 1.0) {
+        arriveProgress = Math.min(1.0, arriveProgress + dt / 4.2);
+      }
+
+      if (isMorphing) {
+        morphProgress = Math.min(1.0, morphProgress + dt / 2.8);
+        if (morphProgress >= 1.0) {
+          isMorphing = false;
+          slotA = slotB;
+          morphProgress = 0.0;
+        }
+      }
+
+      // Smooth fast fade-back for tight cursor scatter
+      for (let i = 0; i < MAX_SCATTERS; i++) {
+        const sc = scatters[i];
+        if (sc.strength > 0.005) {
+          sc.age += dt;
+          sc.strength *= Math.pow(0.06, dt);
+        } else {
+          sc.strength = 0;
+        }
+        scatterUniformData[i * 4 + 0] = sc.x;
+        scatterUniformData[i * 4 + 1] = sc.y;
+        scatterUniformData[i * 4 + 2] = sc.age;
+        scatterUniformData[i * 4 + 3] = sc.strength;
+      }
+
+      drawAmbient(dt, nowSec);
+      drawConfetti(dt);
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      if (photos.length === 3 && numParticles > 0) {
+        const pA = photos[slotA];
+        const pB = photos[slotB];
+        const bA = getBoundsForAspect(pA.aspect);
+        const bB = getBoundsForAspect(pB.aspect);
+
+        const dotA = Math.max(1.4, (bA.drawW / pA.sw) * 1.38);
+        const dotB = Math.max(1.4, (bB.drawW / pB.sw) * 1.38);
+
+        const arriveReady = smoothstep(0.84, 1.0, arriveProgress);
+
+        if (arriveReady > 0.01) {
+          const wA = (1.0 - smoothstep(0.0, 0.14, morphProgress)) * arriveReady * 0.95;
+          const wB = smoothstep(0.86, 1.0, morphProgress) * arriveReady * 0.95;
+          drawHDLayer(pA.tex, bA, wA, nowSec);
+          drawHDLayer(pB.tex, bB, wB, nowSec);
+        }
+
+        gl.useProgram(particleProg);
+        const bind = (buf, name, size) => {
+          const loc = gl.getAttribLocation(particleProg, name);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+        };
+
+        bind(pA.glNorm, "a_normA", 2);
+        bind(pA.glCol, "a_colA", 4);
+        bind(pA.glMeta, "a_metaA", 2);
+        bind(pB.glNorm, "a_normB", 2);
+        bind(pB.glCol, "a_colB", 4);
+        bind(pB.glMeta, "a_metaB", 2);
+        bind(bufStartSeed, "a_startSeed", 4);
+
+        gl.uniform2f(gl.getUniformLocation(particleProg, "u_resolution"), width, height);
+        gl.uniform4f(gl.getUniformLocation(particleProg, "u_boundsA"), bA.ox, bA.oy, bA.drawW, bA.drawH);
+        gl.uniform4f(gl.getUniformLocation(particleProg, "u_boundsB"), bB.ox, bB.oy, bB.drawW, bB.drawH);
+        gl.uniform2f(gl.getUniformLocation(particleProg, "u_parallax"), parallaxX, parallaxY);
+        gl.uniform1f(gl.getUniformLocation(particleProg, "u_time"), nowSec);
+        gl.uniform1f(gl.getUniformLocation(particleProg, "u_arrive"), arriveProgress);
+        gl.uniform1f(gl.getUniformLocation(particleProg, "u_morph"), morphProgress);
+        gl.uniform1f(gl.getUniformLocation(particleProg, "u_dotSizeA"), dotA);
+        gl.uniform1f(gl.getUniformLocation(particleProg, "u_dotSizeB"), dotB);
+        gl.uniform1f(gl.getUniformLocation(particleProg, "u_dpr"), dpr);
+        gl.uniform1f(gl.getUniformLocation(particleProg, "u_hdReady"), arriveReady);
+        gl.uniform4fv(gl.getUniformLocation(particleProg, "u_scatters"), scatterUniformData);
+
+        gl.drawArrays(gl.POINTS, 0, numParticles);
+      }
+
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+
+    // ========================================================
+    // 6. UI, RANDOM GIFT POP-UP & MUSIC
+    // ========================================================
+    const quoteBox = document.getElementById("quoteBox");
+    const nextPhotoBtn = document.getElementById("nextPhotoBtn");
+    const dots = [document.getElementById("dot0"), document.getElementById("dot1"), document.getElementById("dot2")];
+
+    function switchToPhoto(targetIdx) {
+      if (targetIdx === activeIndex || photos.length < 3) return;
+      if (isMorphing) {
+        slotA = slotB;
+        morphProgress = 0;
+      }
+      slotB = targetIdx;
+      morphProgress = 0;
+      isMorphing = true;
+      activeIndex = targetIdx;
+
+      dots.forEach((d, idx) => d.classList.toggle("active", idx === targetIdx));
+      nextPhotoBtn.textContent = targetIdx === 2 ? "Back to Start 🌸" : "Next Memory ✨";
+
+      quoteBox.classList.add("fading");
+      setTimeout(() => {
+        quoteBox.textContent = QUOTES[targetIdx];
+        quoteBox.classList.remove("fading");
+      }, 420);
+    }
+    quoteBox.textContent = QUOTES[0];
+
+    document.getElementById("unwrapBtn").addEventListener("click", () => {
+      document.getElementById("intro").classList.add("hidden");
+      document.getElementById("topActions").classList.add("show");
+      assembled = true;
+      arriveProgress = 0;
+      startMusic();
+
+      setTimeout(() => {
+        document.getElementById("revealUI").classList.add("visible");
+      }, 2800);
+    });
+
+    nextPhotoBtn.addEventListener("click", () => switchToPhoto((activeIndex + 1) % 3));
+    dots.forEach((d, idx) => d.addEventListener("click", () => switchToPhoto(idx)));
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      arriveProgress = 0;
+      assembled = true;
+    });
+
+    let cleanMode = false;
+    const cleanBtn = document.getElementById("cleanBtn");
+    cleanBtn.addEventListener("click", () => {
+      cleanMode = !cleanMode;
+      document.getElementById("revealUI").classList.toggle("clean-hidden", cleanMode);
+      cleanBtn.style.opacity = cleanMode ? "0.5" : "1";
+    });
+
+    // Auto-Disappearing Random Gift Notification
+    // Small Gift Box Positioned Right Above the Christmas Tree
+    const giftToast = document.getElementById("giftToast");
+    let lastGiftIdx = -1;
+    let giftHideTimer = null;
+
+    function openRandomGift(bx = width / 2, by = height / 2) {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * CHRISTMAS_GIFTS.length);
+      } while (idx === lastGiftIdx);
+      lastGiftIdx = idx;
+
+      const g = CHRISTMAS_GIFTS[idx];
+      document.getElementById("giftToyIcon").textContent = g.icon;
+      document.getElementById("giftWordBadge").textContent = g.word;
+      document.getElementById("giftTitle").textContent = g.title;
+      document.getElementById("giftDesc").textContent = g.desc;
+
+      // Place cleanly right above the top star of the Christmas tree
+      const cfg = getTreeConfig();
+      if (cfg.show) {
+        const boxW = window.innerWidth <= 600 ? 176 : 235;
+        const starY = cfg.baseY - cfg.treeH - 8;
+        const leftPos = Math.max(12, Math.min(width - boxW - 12, cfg.baseX - boxW / 2));
+        const bottomPos = Math.min(height - 105, height - (starY - 16));
+        giftToast.style.left = leftPos + "px";
+        giftToast.style.bottom = bottomPos + "px";
+      }
+
+      giftToast.classList.add("open");
+      burstConfetti(bx, by);
+      playSparkleChime();
+
+      clearTimeout(giftHideTimer);
+      giftHideTimer = setTimeout(() => {
+        giftToast.classList.remove("open");
+      }, 3600);
+    }
+
+    // Secret Note Modal
+    const letterModal = document.getElementById("letterModal");
+    document.getElementById("letterBtn").addEventListener("click", () => letterModal.classList.add("open"));
+    document.getElementById("closeLetterBtn").addEventListener("click", () => letterModal.classList.remove("open"));
+    letterModal.addEventListener("click", (e) => {
+      if (e.target === letterModal) letterModal.classList.remove("open");
+    });
+
+    // Built-in Music Box + Interactive Sparkle Chime
+    let audioCtx = null;
+    let musicPlaying = false;
+    let musicTimer = null;
+    let noteIndex = 0;
+
+    const melody = [
+      [392.00, 1], [523.25, 1], [523.25, 0.5], [587.33, 0.5], [523.25, 0.5], [493.88, 0.5], [440.00, 1], [440.00, 1],
+      [440.00, 1], [587.33, 1], [587.33, 0.5], [659.25, 0.5], [587.33, 0.5], [523.25, 0.5], [493.88, 1], [392.00, 1],
+      [392.00, 1], [659.25, 1], [659.25, 0.5], [698.46, 0.5], [659.25, 0.5], [587.33, 0.5], [523.25, 1], [440.00, 1],
+      [392.00, 0.5], [392.00, 0.5], [440.00, 1], [587.33, 1], [493.88, 1], [523.25, 2.2]
+    ];
+
+    function playTone(freq, duration, vol = 0.1) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.95);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playSparkleChime() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.35, 0.08), idx * 65);
+        });
+      } catch (e) {}
+    }
+
+    function scheduleNextNote() {
+      if (!musicPlaying) return;
+      const [freq, beats] = melody[noteIndex];
+      const ms = beats * 420;
+      playTone(freq, ms / 1000, 0.1);
+      noteIndex = (noteIndex + 1) % melody.length;
+      musicTimer = setTimeout(scheduleNextNote, ms);
+    }
+
+    function startMusic() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        musicPlaying = true;
+        document.getElementById("soundBtn").textContent = "🔊";
+        scheduleNextNote();
+      } catch (e) {}
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      musicPlaying = !musicPlaying;
+      document.getElementById("soundBtn").textContent = musicPlaying ? "🔊" : "🔇";
+      if (musicPlaying) {
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        scheduleNextNote();
+      } else {
+        clearTimeout(musicTimer);
+      }
+    });
+  </script>
+</body>
+</html>
